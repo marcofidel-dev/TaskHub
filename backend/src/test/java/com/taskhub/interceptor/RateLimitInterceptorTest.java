@@ -57,11 +57,11 @@ class RateLimitInterceptorTest {
         assertTrue(blockedRes.getContentAsString().contains("TOO_MANY_REQUESTS"));
     }
 
-    // ── Register rate limit (3 / hour) ───────────────────────────────────────
+    // ── Register rate limit (10 / hour) ───────────────────────────────────────
 
     @Test
-    void register_first3Attempts_shouldBeAllowed() throws Exception {
-        for (int i = 1; i <= 3; i++) {
+    void register_first10Attempts_shouldBeAllowed() throws Exception {
+        for (int i = 1; i <= 10; i++) {
             MockHttpServletRequest  req = registerRequest("10.0.1.1");
             MockHttpServletResponse res = new MockHttpServletResponse();
 
@@ -71,8 +71,8 @@ class RateLimitInterceptorTest {
     }
 
     @Test
-    void register_4thAttempt_shouldReturn429() throws Exception {
-        for (int i = 0; i < 3; i++) {
+    void register_11thAttempt_shouldReturn429() throws Exception {
+        for (int i = 0; i < 10; i++) {
             interceptor.preHandle(registerRequest("10.0.1.2"), new MockHttpServletResponse(), handler);
         }
 

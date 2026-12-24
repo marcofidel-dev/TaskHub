@@ -2,9 +2,13 @@ package com.taskhub.security;
 
 import com.taskhub.interceptor.RateLimitInterceptor;
 import com.taskhub.repository.TokenBlacklistRepository;
+import com.taskhub.service.AnalyticsService;
 import com.taskhub.service.CategoryService;
+import com.taskhub.service.ExportService;
+import com.taskhub.service.SubtaskService;
 import com.taskhub.service.TagService;
 import com.taskhub.service.TaskService;
+import com.taskhub.service.TimeTrackingService;
 import com.taskhub.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +42,10 @@ class SecurityHeadersTest {
     @MockBean private TaskService taskService;
     @MockBean private CategoryService categoryService;
     @MockBean private TagService tagService;
+    @MockBean private AnalyticsService analyticsService;
+    @MockBean private ExportService exportService;
+    @MockBean private SubtaskService subtaskService;
+    @MockBean private TimeTrackingService timeTrackingService;
 
     // ── Header assertions ─────────────────────────────────────────────────────
 
