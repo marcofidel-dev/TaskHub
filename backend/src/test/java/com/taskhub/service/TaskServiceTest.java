@@ -8,6 +8,7 @@ import com.taskhub.entity.Category;
 import com.taskhub.entity.Tag;
 import com.taskhub.entity.Task;
 import com.taskhub.entity.Task.Priority;
+import com.taskhub.entity.User;
 import com.taskhub.repository.CategoryRepository;
 import com.taskhub.repository.TagRepository;
 import com.taskhub.repository.TaskRepository;
@@ -70,7 +71,7 @@ class TaskServiceTest {
 
     @Test
     void testCreateTask_Success() {
-        when(userRepository.existsById(USER_ID)).thenReturn(true);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(new User()));
 
         Task saved = buildTask(TASK_ID, USER_ID, Priority.MEDIUM, false, null);
         when(taskRepository.save(any(Task.class))).thenReturn(saved);
@@ -90,13 +91,13 @@ class TaskServiceTest {
 
     @Test
     void testCreateTask_UserNotFound() {
-        when(userRepository.existsById(USER_ID)).thenReturn(false);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
         TaskCreateRequest req = new TaskCreateRequest();
         req.setTitle("Task");
 
         assertThatThrownBy(() -> taskService.createTask(USER_ID, req))
-                .isInstanceOf(EntityNotFoundException.class)
+                .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("User not found");
 
         verify(taskRepository, never()).save(any());
@@ -104,7 +105,7 @@ class TaskServiceTest {
 
     @Test
     void testCreateTask_WithCategoryAndTags() {
-        when(userRepository.existsById(USER_ID)).thenReturn(true);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(new User()));
 
         // Mock category validation
         Category mockCategory = Category.builder()

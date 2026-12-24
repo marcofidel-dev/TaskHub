@@ -85,7 +85,7 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.title").value("Integration Test Task"))
                 .andExpect(jsonPath("$.priority").value("HIGH"))
                 .andExpect(jsonPath("$.userId").value(testUser.getId()))
-                .andExpect(jsonPath("$.completed").value(false));
+                .andExpect(jsonPath("$.isCompleted").value(false));
     }
 
     @Test
@@ -118,7 +118,7 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$[*].title", containsInAnyOrder("Task A", "Task B")));
     }
 
-    // ── GET /api/v1/tasks/filter ──────────────────────────────────────────────
+    // ── POST /api/v1/tasks/filter ──────────────────────────────────────────────
 
     @Test
     void testFilterTasks_WithCategoryId() throws Exception {
@@ -143,7 +143,7 @@ class TaskControllerTest {
                 .sortOrder("DESC")
                 .build();
 
-        mockMvc.perform(get("/api/v1/tasks/filter")
+        mockMvc.perform(post("/api/v1/tasks/filter")
                         .header("Authorization", authHeader)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(filter)))
@@ -171,7 +171,7 @@ class TaskControllerTest {
                 .sortOrder("ASC")
                 .build();
 
-        mockMvc.perform(get("/api/v1/tasks/filter")
+        mockMvc.perform(post("/api/v1/tasks/filter")
                         .header("Authorization", authHeader)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(filter)))
@@ -179,6 +179,6 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].title").value("High Pending"))
                 .andExpect(jsonPath("$[0].priority").value("HIGH"))
-                .andExpect(jsonPath("$[0].completed").value(false));
+                .andExpect(jsonPath("$[0].isCompleted").value(false));
     }
 }
