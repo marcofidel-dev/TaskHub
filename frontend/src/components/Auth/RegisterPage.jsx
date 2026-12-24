@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { validateEmail, validateUsername } from '../../utils/validation';
 import Logo from '../Logo';
 
 /* ── Icons ───────────────────────────────────────────── */
@@ -175,8 +176,8 @@ export default function RegisterPage() {
   const [termsError, setTermsErr] = useState(false);
 
   const validators = {
-    email: (v) => !v.trim() ? t('auth:email_required') : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? t('auth:email_invalid') : '',
-    username: (v) => !v.trim() ? t('auth:username_required') : (v.length < 3 || v.length > 30) ? t('auth:username_length') : '',
+    email: (v) => !v.trim() ? t('auth:email_required') : !validateEmail(v) ? t('auth:email_invalid') : '',
+    username: (v) => !v.trim() ? t('auth:username_required') : (v.length < 3 || v.length > 30) ? t('auth:username_length') : !validateUsername(v) ? t('auth:username_format') : '',
     password: (v) => !v ? t('auth:password_required') : v.length < 8 ? t('auth:password_min_length') : !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/.test(v) ? t('auth:password_complexity') : '',
     confirmPassword: (v) => v !== form.password ? t('auth:passwords_dont_match') : '',
   };
