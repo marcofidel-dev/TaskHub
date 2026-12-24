@@ -77,7 +77,12 @@ echo "4/5 Comprobando la API"
 healthy || rollback
 
 echo "5/5 Publicando el frontend"
-rsync -rp --delete --exclude=/.well-known --chown="$web_owner" --chmod=D755,F644 "$tmp/frontend/" "$WEB_ROOT/"
+# Los assets anteriores se conservan 30 dias: una pestana abierta o un index.html
+# en cache todavia los pide, y sin ellos la pagina queda en blanco.
+sync_web=(rsync -rp --chown="$web_owner" "--chmod=D755,F644")
+[[ ! -d $tmp/frontend/assets ]] || "${sync_web[@]}" "$tmp/frontend/assets" "$WEB_ROOT/"
+"${sync_web[@]}" --delete --exclude=/.well-known --exclude=/assets "$tmp/frontend/" "$WEB_ROOT/"
+[[ ! -d $WEB_ROOT/assets ]] || find "$WEB_ROOT/assets" -type f -mtime +30 -delete
 
 trap - ERR
 find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name '20*' | sort -r | tail -n +"$((KEEP + 1))" | xargs -r rm -rf --
