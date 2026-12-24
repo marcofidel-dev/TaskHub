@@ -65,7 +65,7 @@ export function AuthProvider({ children }) {
       setUser(u);
       return true;
     } catch (err) {
-      const msg = err.response?.data?.message || 'Registration failed';
+      const msg = Object.values(err.response?.data?.fieldErrors ?? {}).join('. ') || err.response?.data?.message || 'Registration failed';
       setError(msg);
       return false;
     } finally {
