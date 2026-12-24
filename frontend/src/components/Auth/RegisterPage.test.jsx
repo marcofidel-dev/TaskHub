@@ -30,16 +30,27 @@ const renderPage = () => render(
 describe('RegisterPage', () => {
   beforeEach(() => { localStorage.clear(); auth.register.mockReset(); });
 
-  it.each(['Andres Gomez', 'andrés', 'andres-gomez'])('explica por que "%s" no es valido y no lo envia', async (name) => {
+  it.each(['andres@gomez', '<b>Andres</b>', 'andres-gomez'])('explica por que "%s" no es valido y no lo envia', async (name) => {
     await fillAndSubmit(renderPage(), name);
     expect(screen.getByText('auth:username_format')).toBeInTheDocument();
     expect(auth.register).not.toHaveBeenCalled();
   });
 
-  it('envia un usuario valido', async () => {
+  it.each([
+    ['andres_gomez', 'andres_gomez'],
+    ['Andres Gomez', 'Andres Gomez'],
+    ['Andrés Gómez', 'Andrés Gómez'],
+    ['  Andres   Gomez ', 'Andres Gomez'],
+  ])('acepta "%s"', async (typed, sent) => {
     auth.register.mockResolvedValue({ data: { accessToken: 'a', refreshToken: 'r', user: { id: 1 } } });
-    await fillAndSubmit(renderPage(), 'andres_gomez');
-    await waitFor(() => expect(auth.register).toHaveBeenCalledWith('prueba@example.com', 'andres_gomez', 'Pass1234@'));
+    await fillAndSubmit(renderPage(), typed);
+    await waitFor(() => expect(auth.register).toHaveBeenCalledWith('prueba@example.com', sent, 'Pass1234@'));
+  });
+
+  it('avisa cuando el nombre ya esta en uso', async () => {
+    auth.register.mockRejectedValue({ response: { data: { message: 'Username already in use' } } });
+    await fillAndSubmit(renderPage(), 'Andres Gomez');
+    expect(await screen.findByText('auth:username_taken')).toBeInTheDocument();
   });
 
   it('muestra el detalle cuando el servidor rechaza un campo', async () => {

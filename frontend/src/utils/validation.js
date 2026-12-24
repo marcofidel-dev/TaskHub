@@ -5,8 +5,10 @@ export const validateEmail = (email) =>
 export const validatePassword = (password) =>
   password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password);
 
+export const normalizeUsername = (username) => username.trim().replace(/\s+/g, ' ');
+
 export const validateUsername = (username) =>
-  username.length >= 3 && username.length <= 30 && /^[a-zA-Z0-9_]+$/.test(username);
+  username.length >= 3 && username.length <= 30 && /^[\p{L}0-9_]+( [\p{L}0-9_]+)*$/u.test(username);
 
 export const validateTaskTitle = (title) =>
   title.length >= 1 && title.length <= 255;
