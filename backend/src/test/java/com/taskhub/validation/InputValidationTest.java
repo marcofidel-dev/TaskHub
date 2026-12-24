@@ -10,6 +10,8 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Set;
 
@@ -70,6 +72,31 @@ class InputValidationTest {
         RegisterRequest req = RegisterRequest.builder()
                 .email("user@example.com").password("Pass1234@").username("ab").build();
         assertFieldHasViolation(validator.validate(req), "username");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Andres Gomez", "Andrés Gómez Ñáñez", "andres_gomez", "  Andres   Gomez  "})
+    void register_usernameWithSpacesOrAccents_shouldPass(String username) {
+        RegisterRequest req = RegisterRequest.builder()
+                .email("user@example.com").password("Pass1234@").build();
+        req.setUsername(username);
+        assertTrue(validator.validate(req).isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"     ", "<b>Andres</b>", "andres@gomez", "a  "})
+    void register_invalidUsername_shouldFail(String username) {
+        RegisterRequest req = RegisterRequest.builder()
+                .email("user@example.com").password("Pass1234@").build();
+        req.setUsername(username);
+        assertFieldHasViolation(validator.validate(req), "username");
+    }
+
+    @Test
+    void register_username_shouldNormalizeSpaces() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("  Andres   Gomez ");
+        assertEquals("Andres Gomez", req.getUsername());
     }
 
     // ── LoginRequest ──────────────────────────────────────────────────────────

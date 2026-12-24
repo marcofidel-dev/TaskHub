@@ -26,7 +26,12 @@ public class RegisterRequest {
 
     @NotBlank(message = "Username is required")
     @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters")
-    @Pattern(regexp = "^[a-zA-Z0-9_]+$",
-             message = "Username may only contain letters, numbers, and underscores")
+    @Pattern(regexp = "^[\\p{L}0-9_]+( [\\p{L}0-9_]+)*$",
+             message = "Username may only contain letters, numbers, underscores and spaces")
     private String username;
+
+    /** Sin espacios al inicio ni al final, ni repetidos: evita cuentas que se ven iguales. */
+    public void setUsername(String username) {
+        this.username = username == null ? null : username.trim().replaceAll("\\s+", " ");
+    }
 }
