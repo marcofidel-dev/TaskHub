@@ -79,7 +79,7 @@ healthy || rollback
 echo "5/5 Publicando el frontend"
 # Los assets anteriores se conservan 30 dias: una pestana abierta o un index.html
 # en cache todavia los pide, y sin ellos la pagina queda en blanco.
-sync_web=(rsync -rp --chown="$web_owner" "--chmod=D755,F644")
+sync_web=(rsync -rpI --chown="$web_owner" "--chmod=D755,F644")
 [[ ! -d $tmp/frontend/assets ]] || "${sync_web[@]}" "$tmp/frontend/assets" "$WEB_ROOT/"
 "${sync_web[@]}" --delete --exclude=/.well-known --exclude=/assets "$tmp/frontend/" "$WEB_ROOT/"
 [[ ! -d $WEB_ROOT/assets ]] || find "$WEB_ROOT/assets" -type f -mtime +30 -delete
